@@ -283,6 +283,10 @@ body {
     linear-gradient(135deg, #1b2a6b 0%, #3a1c7a 55%, #b0306e 100%);
 }
 
+.game.letras {
+  background-image: linear-gradient(135deg, #0f4a5c 0%, #1c7a86 100%);
+}
+
 .game.plus {
   background-image: linear-gradient(90deg, rgba(60, 30, 0, 0.82), rgba(60, 30, 0, 0.25)), url("plus/img/olympus-sky.jpg?v=2");
   animation-delay: 0.08s;
@@ -328,6 +332,11 @@ body {
 @media (min-width: 640px) {
   .games {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .game.letras {
+    grid-column: 1 / -1;
+    min-height: 200px;
   }
 
   .game {

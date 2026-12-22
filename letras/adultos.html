@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>Letras: validar e gravar</title>
+  <link rel="icon" type="image/svg+xml" href="../shared/icone.svg" />
+  <link rel="stylesheet" href="adultos.css?v=202612220016" />
+</head>
+<body>
+  <form id="porta" hidden>
+    <h1>Área dos adultos</h1>
+    <label for="pin">Código dos pais</label>
+    <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" />
+    <p id="pin-erro" class="erro" role="alert" hidden>Código errado.</p>
+    <button class="principal" type="submit">Entrar</button>
+    <a href="../index.html">Voltar aos jogos</a>
+  </form>
+
+  <main id="area" hidden>
+    <header>
+      <a href="../index.html">← Jogos</a>
+      <h1>Templo das Vogais</h1>
+      <a href="index.html?ensaio=1">Experimentar em ensaio →</a>
+    </header>
+    <p id="resumo" class="resumo" role="status"></p>
+
+    <nav aria-label="Passos">
+      <button id="aba-validar" type="button">1. Validar <span></span></button>
+      <button id="aba-gravar" type="button">2. Gravar <span></span></button>
+      <button id="aba-guardar" type="button">3. Pôr no jogo</button>
+    </nav>
+
+    <section id="validar">
+      <p class="ajuda">Compara cada peça com o livro. Se estiver certa, aprova. Se não, escreve o que deve mudar.</p>
+      <div id="lista-validar"></div>
+    </section>
+
+    <section id="gravar" hidden>
+      <p class="ajuda">Grava numa sala silenciosa, a um palmo do microfone. O silêncio no início e no fim é cortado sozinho e o volume é acertado.</p>
+      <div id="cabine">
+        <p id="cab-conta" class="conta"></p>
+        <p id="cab-desenho" aria-hidden="true"></p>
+        <p id="cab-texto"></p>
+        <p id="cab-dica"></p>
+        <div class="medidor" aria-hidden="true"><span id="cab-nivel"></span></div>
+        <p id="cab-estado" role="status"></p>
+        <div class="botoes">
+          <button id="cab-gravar" class="principal" type="button">Gravar</button>
+          <button id="cab-ouvir" type="button">Ouvir</button>
+          <button id="cab-aceitar" type="button">Fica assim, seguinte</button>
+        </div>
+        <div class="botoes fracos">
+          <button id="cab-antes" type="button">← Anterior</button>
+          <button id="cab-depois" type="button">Saltar →</button>
+        </div>
+      </div>
+      <h2>Todas as falas</h2>
+      <div id="lista-gravar"></div>
+    </section>
+
+    <section id="guardar" hidden>
+      <p class="ajuda">As gravações e as aprovações estão só neste browser. Guarda o ficheiro para não as perderes e para as pôr no jogo.</p>
+      <p id="guardar-resumo"></p>
+      <button id="btn-exportar" class="principal" type="button">Guardar ficheiro</button>
+      <h2>Depois</h2>
+      <ol>
+        <li>Diz ao Claude onde ficou o ficheiro (normalmente em Transferências), ou corre <code>node tools/importar-vozes.js &lt;ficheiro&gt;</code> na pasta do jogo.</li>
+        <li>As notas que escreveste em «Precisa de mudar» também seguem no ficheiro.</li>
+        <li>Quando o jogo for publicado, a tua voz fica acessível a quem tiver o endereço.</li>
+      </ol>
+    </section>
+  </main>
+
+  <script src="../shared/conta.js?v=202612220016"></script>
+  <script src="vozes/lista.js?v=202612220016"></script>
+  <script src="conteudo.js?v=202612220016"></script>
+  <script src="voz.js?v=202612220016"></script>
+  <script src="escrita.js?v=202612220016"></script>
+  <script src="adultos.js?v=202612220016"></script>
+</body>
+</html>

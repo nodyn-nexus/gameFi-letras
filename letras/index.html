@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Letras" />
+  <link rel="apple-touch-icon" href="../shared/icone-180.png" />
+  <link rel="icon" type="image/svg+xml" href="../shared/icone.svg" />
+  <meta name="theme-color" content="#0f4a5c" />
+  <title>Letras: Templo das Vogais</title>
+  <link rel="stylesheet" href="../shared/base.css?v=202612220016" />
+  <link rel="stylesheet" href="style.css?v=202612220016" />
+</head>
+<body>
+  <p id="faixa" hidden>Ensaio: o progresso não fica guardado. <a href="adultos.html">Voltar à área dos adultos</a></p>
+
+  <main>
+    <section id="scr-fechado" class="ecra" hidden>
+      <div class="topo"><a class="icon-btn" href="../index.html" aria-label="Início">🏠</a></div>
+      <h1>O templo ainda está em obras</h1>
+      <p>Um adulto está a preparar as vozes e as letras.</p>
+      <a class="btn small" href="adultos.html">Área dos adultos</a>
+    </section>
+
+    <section id="scr-templo" class="ecra" hidden>
+      <div class="topo">
+        <a class="icon-btn" href="../index.html" aria-label="Início">🏠</a>
+        <span id="quem"></span>
+      </div>
+      <h1>Templo das Vogais</h1>
+      <div id="templo"></div>
+    </section>
+
+    <section id="scr-jogo" class="ecra" hidden>
+      <div class="topo">
+        <button id="btn-sair" class="icon-btn" type="button" aria-label="Sair">✕</button>
+        <div id="passos" role="img"></div>
+        <button id="btn-ouvir" class="btn green small" type="button">🔊 Ouvir</button>
+      </div>
+      <p id="pergunta"></p>
+      <div id="palco"></div>
+    </section>
+
+    <section id="scr-fim" class="ecra" hidden>
+      <div id="fim-letra" aria-hidden="true"></div>
+      <h1 id="fim-titulo"></h1>
+      <p id="fim-estrelas"></p>
+      <button id="btn-fim" class="btn green big" type="button">Voltar ao templo</button>
+    </section>
+  </main>
+
+  <script src="../shared/conta.js?v=202612220016"></script>
+  <script src="../shared/fx.js?v=202612220016"></script>
+  <script src="vozes/lista.js?v=202612220016"></script>
+  <script src="conteudo.js?v=202612220016"></script>
+  <script src="voz.js?v=202612220016"></script>
+  <script src="escrita.js?v=202612220016"></script>
+  <script src="game.js?v=202612220016"></script>
+</body>
+</html>

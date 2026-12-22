@@ -4,11 +4,9 @@
 (() => {
   "use strict";
 
-  const KEY = "vi-conta";
-  const OLD_VIALI = "vi-players";
-  const OLD_PLUS = "plus-players";
-  const OLD_PLUS_LEGACY = "plus-komidex";
-  const OLD_VIALI_BEST = "vi-ship-best";
+  // Chave própria: o fork e o gameFi podem estar no mesmo endereço (github.io)
+  // e, com a mesma chave, um mexia nos jogadores do outro.
+  const KEY = "gfl-conta";
   const AGE_MIN = 3;
   const AGE_MAX = 14;
   // Avatares em três categorias. São desenhos gerais (emoji), sem personagens com marca.
@@ -59,11 +57,6 @@
   function load() {
     const raw = readJson(KEY);
     if (raw && raw.version === DATA_VERSION && Array.isArray(raw.players)) return raw;
-    [KEY, OLD_VIALI, OLD_PLUS, OLD_PLUS_LEGACY, OLD_VIALI_BEST].forEach((k) => {
-      try {
-        localStorage.removeItem(k);
-      } catch (err) {}
-    });
     const store = freshStore();
     writeJson(KEY, store);
     return store;

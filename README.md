@@ -1,4 +1,28 @@
-# gameFi
+# gameFi Letras (fork do gameFi)
+
+Fork local para reformular o jogo à volta da voz gravada, do conteúdo validado e da escrita
+manuscrita com caneta. Começa pelo **Templo das Vogais** (`letras/`). O Viali e o Plus ainda
+são os do jogo original. Os jogadores guardam-se com outra chave (`gfl-conta`), por isso os
+dois jogos não se misturam, mesmo no mesmo endereço.
+
+## Preparar o Templo das Vogais (adulto)
+
+1. `node tools/servidor.js` e abrir http://localhost:8770/letras/adultos.html (Chrome ou Edge).
+2. Validar cada peça com o livro e gravar cada fala.
+3. "Guardar ficheiro" e correr `node tools/importar-vozes.js <ficheiro>`.
+
+O templo só abre às crianças com tudo aprovado e gravado. "Experimentar em ensaio" mostra-o antes disso.
+Mudar um texto em `letras/conteudo.js` anula a aprovação e a gravação dessa peça.
+Mudar uma forma em `letras/escrita.js` obriga a subir a "versão" dela em `conteudo.js`.
+
+- `letras/conteudo.js`: vogais, palavras e frases (tudo o que se ouve)
+- `letras/voz.js`: gravações, aprovações e reprodução
+- `letras/escrita.js`: formas manuscritas, folha e correção do traço
+- `letras/game.js`: etapas e perguntas
+
+---
+
+# gameFi (original)
 
 Jogos para crianças, em português de Portugal. Abrem no browser (computador ou iPhone), sem instalar nada.
 

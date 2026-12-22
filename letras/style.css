@@ -1,0 +1,141 @@
+/* Templo das Vogais: mármore claro sobre mar. A folha de escrita é papel de caderno. */
+:root {
+  --mar: #0f4a5c;
+  --mar-fundo: #0a3342;
+  --marmore: #f7f2e6;
+  --marmore-sombra: #d9cfb6;
+  --tinta-azul: #1c3f8f;
+}
+
+html, body { min-height: 100%; background: var(--mar-fundo); }
+body {
+  min-height: 100dvh;
+  background: linear-gradient(var(--mar) 0%, var(--mar-fundo) 100%) fixed;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#faixa { background: var(--gold); color: var(--ink-dark); text-align: center; font-weight: 700; padding: 6px 12px; font-size: 15px; }
+#faixa a { color: inherit; }
+
+.ecra {
+  max-width: 1100px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.ecra h1 { font: 900 clamp(28px, 5vw, 44px)/1.1 var(--font); color: var(--marmore); text-wrap: balance; }
+.topo { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#scr-fechado p { font-size: 20px; font-weight: 700; }
+
+/* ---------- O templo ---------- */
+#templo { width: min(100%, 860px); margin: auto 0; }
+#templo button { appearance: none; border: 0; font-family: var(--font); color: var(--ink-dark); cursor: pointer; }
+#templo button:disabled { cursor: default; }
+.frontao {
+  display: grid;
+  place-content: end center;
+  width: 100%;
+  height: clamp(110px, 20vh, 170px);
+  padding-bottom: 12px;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: var(--marmore);
+  font-weight: 900;
+  font-size: clamp(20px, 3.4vw, 30px);
+}
+.trave { height: 18px; background: var(--marmore-sombra); margin-bottom: 8px; }
+.colunas { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(8px, 2vw, 22px); }
+.coluna {
+  height: clamp(200px, 42vh, 340px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 4px 14px;
+  border-top: 14px solid var(--marmore-sombra) !important;
+  border-bottom: 14px solid var(--marmore-sombra) !important;
+  background: repeating-linear-gradient(90deg, var(--marmore) 0 14px, #ece4d0 14px 18px);
+}
+.coluna .letra { font-size: clamp(44px, 9vw, 84px); font-weight: 900; line-height: 1; background: var(--marmore); border-radius: 12px; padding: 0 12px 6px; }
+.degrau { height: 16px; background: var(--marmore-sombra); margin: 8px -10px 0; }
+.estrelas { font-size: clamp(14px, 2.4vw, 22px); letter-spacing: 1px; background: var(--marmore); border-radius: 8px; padding: 2px 4px; white-space: nowrap; }
+#templo button:disabled { opacity: 0.38; }
+#templo .seguinte .letra { background: var(--gold); }
+#templo button.frontao.seguinte { background: var(--gold); }
+#templo button:active:not(:disabled) { transform: translateY(3px); }
+
+/* ---------- Jogo ---------- */
+#passos { display: flex; gap: 8px; }
+#passos i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--marmore); }
+#passos i.feito { background: var(--marmore); }
+#passos i.agora { background: var(--gold); border-color: var(--gold); }
+#pergunta { font-size: clamp(22px, 3.6vw, 32px); font-weight: 800; min-height: 1.3em; text-wrap: balance; }
+#palco { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+
+.cartao {
+  appearance: none;
+  border: 0;
+  border-radius: 20px;
+  background: var(--marmore);
+  color: var(--ink-dark);
+  font-family: var(--font);
+  box-shadow: 0 6px 0 var(--marmore-sombra);
+  cursor: pointer;
+}
+.cartao:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 var(--marmore-sombra); }
+.cartao.certa { background: #b9efcd; box-shadow: 0 6px 0 var(--green-dark); }
+.cartao.errada { opacity: 0.45; }
+.cartao:disabled { cursor: default; }
+.falada .cartao { outline: 6px solid var(--gold); }
+
+.escolhas { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(12px, 2.4vw, 24px); }
+.escolhas .so-letra { width: clamp(96px, 17vw, 160px); height: clamp(110px, 20vw, 180px); font-size: clamp(60px, 11vw, 110px); font-weight: 900; line-height: 1; }
+.escolhas .so-manuscrita { width: clamp(100px, 25vw, 220px); aspect-ratio: 1; padding: 6px; }
+.com-ouvir { display: grid; gap: 12px; justify-items: center; }
+.so-palavra { width: clamp(100px, 27vw, 230px); padding: 14px 6px 18px; }
+.so-palavra .ima { display: block; font-size: clamp(54px, 11vw, 104px); line-height: 1.15; }
+.so-palavra .pal { font-size: clamp(18px, 3.4vw, 32px); font-weight: 800; }
+.imagem-so { font-size: clamp(90px, 20vh, 160px); line-height: 1.1; }
+
+.conhece { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+.conhece > div { background: var(--marmore); color: var(--ink-dark); border-radius: 20px; display: flex; align-items: center; justify-content: center; gap: 24px; padding: 10px 28px; min-height: 180px; }
+.conhece .imprensa { font-size: clamp(90px, 16vw, 150px); font-weight: 900; line-height: 1.1; }
+.conhece .imprensa + .imprensa { margin-left: 12px; }
+.conhece svg { width: clamp(120px, 21vw, 190px); }
+
+/* ---------- Letra manuscrita e folha ---------- */
+.manuscrita { display: block; width: 100%; height: auto; }
+.tinta { fill: none; stroke: var(--tinta-azul); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+.tinta.grosso { stroke-width: 24; }
+.tinta-ponto { fill: var(--tinta-azul); }
+.papel { width: min(94vw, calc(100dvh - 250px), 680px); min-width: 260px; }
+.folha { display: block; width: 100%; height: auto; background: #fffdf6; border-radius: 18px; touch-action: none; cursor: crosshair; }
+.linha { stroke: #a9cfe0; stroke-width: 3; }
+.linha.base { stroke: #4f93b0; stroke-width: 4; }
+g.guia circle { fill: #dfe3ea; }
+.leito { fill: none; stroke: #e6e9ef; stroke-width: 42; stroke-linecap: round; stroke-linejoin: round; }
+.tracejado { fill: none; stroke: #8c98ab; stroke-width: 5; stroke-dasharray: 1 13; stroke-linecap: round; }
+.inicio { fill: #1fa45a; }
+.bico { fill: var(--orange); }
+.chama { animation: chama 0.5s ease 2; transform-box: fill-box; transform-origin: center; }
+@keyframes chama { 50% { transform: scale(1.9); } }
+.folha.feita .tinta { stroke: var(--green-dark); }
+.acoes { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+/* ---------- Fim ---------- */
+#scr-fim { justify-content: center; }
+#fim-letra { width: min(46vw, 240px); background: var(--marmore); border-radius: 28px; padding: 12px; }
+#fim-letra.todas { width: auto; font-size: clamp(40px, 9vw, 80px); font-weight: 900; color: var(--ink-dark); padding: 12px 28px; }
+#fim-estrelas { font-size: 48px; }
+
+@media (max-width: 480px) {
+  #btn-ouvir { padding: 8px 12px; }
+  #passos { gap: 5px; }
+  #passos i { width: 11px; height: 11px; }
+}

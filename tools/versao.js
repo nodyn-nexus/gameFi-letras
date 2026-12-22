@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.join(__dirname, "..");
-const pages = ["index.html", "viali/index.html", "plus/index.html"];
+const pages = ["index.html", "viali/index.html", "plus/index.html", "letras/index.html", "letras/adultos.html"];
 const d = new Date();
 const pad = (n) => String(n).padStart(2, "0");
 const v = "" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + pad(d.getHours()) + pad(d.getMinutes());

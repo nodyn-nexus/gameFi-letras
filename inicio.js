@@ -144,6 +144,8 @@
       : left > 0
         ? "⏱ " + Math.ceil(left / 60) + " min de nave hoje"
         : "🔒 Mais " + Conta.templesToNext(p) + " templos no Plus";
+    const vogais = (p.letras && p.letras.vogais) || {};
+    $("stat-letras").textContent = "⭐ " + Object.values(vogais).reduce((a, b) => a + b, 0) + "/18";
     $("stat-plus").textContent = "⭐ " + Conta.stars(p) + " · 🃏 " + Conta.cards(p) + "/16";
   }
 
