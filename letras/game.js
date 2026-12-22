@@ -1,11 +1,13 @@
-// Templo das Vogais: uma coluna por vogal e, no fim, o frontão com todas.
-// Só abre às crianças quando tudo estiver aprovado e gravado (ver voz.js).
+// Os templos das Letras: uma coluna por vogal ou ditongo e, no fim, o frontão com todos.
+// Um templo só abre às crianças quando tudo estiver aprovado e gravado (ver voz.js).
 (() => {
   "use strict";
 
   const { Conta, Conteudo, Voz, Escrita, Fx } = window;
-  const { VOGAIS, PALAVRAS, EVITA, FRASES, idLetra, idPalavra } = Conteudo;
-  const ENSAIO = new URLSearchParams(location.search).has("ensaio");
+  const { TEMPLOS, FRASES, idPalavra } = Conteudo;
+  const pedido = new URLSearchParams(location.search);
+  const ENSAIO = pedido.has("ensaio");
+  let T = TEMPLOS.find((t) => t.id === pedido.get("t")) || TEMPLOS[0];
   const jogador = Conta.current();
   if (!jogador && !ENSAIO) {
     location.replace("../index.html");
@@ -32,20 +34,41 @@
     }
     return x;
   }
-  const ecras = ["fechado", "templo", "jogo", "fim"];
+  const ecras = ["templo", "jogo", "fim"];
   function ver(nome) {
     ecras.forEach((n) => { $("scr-" + n).hidden = n !== nome; });
     window.scrollTo(0, 0);
   }
 
   // ---------- Progresso ----------
-  const feito = (() => {
-    if (ENSAIO) return {};
-    if (!jogador.letras) jogador.letras = { vogais: {} };
-    return jogador.letras.vogais;
-  })();
-  const ETAPAS = VOGAIS.concat("todas");
+  // Por jogador: letras.vogais e letras.ditongos, cada um { alvo: estrelas }.
+  const guardado = ENSAIO ? {} : (jogador.letras = jogador.letras || {});
+  const feitoEm = (t) => (guardado[t.id] = guardado[t.id] || {});
+  let feito = {};
+  let ETAPAS = [];
   const aberta = (e) => ENSAIO || e === ETAPAS[0] || !!feito[ETAPAS[ETAPAS.indexOf(e) - 1]];
+
+  function escolherTemplo(t) {
+    T = t;
+    feito = feitoEm(t);
+    ETAPAS = t.alvos.concat("todas");
+    const caixa = $("templos");
+    caixa.innerHTML = "";
+    TEMPLOS.forEach((x) => {
+      const b = tecla("btn small " + (x === t ? "" : "glass"), x.curto);
+      b.setAttribute("aria-pressed", String(x === t));
+      b.addEventListener("click", () => escolherTemplo(x));
+      caixa.appendChild(b);
+    });
+    $("nome-templo").textContent = t.nome;
+    const f = Voz.falta(t);
+    const obras = !ENSAIO && f.aprovar.length + f.gravar.length > 0;
+    $("obras").hidden = !obras;
+    $("templo").hidden = obras;
+    $("ir-adultos").href = $("faixa-adultos").href = "adultos.html?t=" + t.id;
+    if (!obras) desenharTemplo();
+    ver("templo");
+  }
 
   function desenharTemplo() {
     const caixa = $("templo");
@@ -59,11 +82,11 @@
       b.addEventListener("click", () => comecar(e));
       return b;
     };
-    const topo = porta("todas", "frontao", "Todas as vogais");
-    topo.append(el("span", "", "Todas as vogais"), estrelas("todas"));
-    const colunas = el("div", "colunas");
-    VOGAIS.forEach((v) => {
-      const c = porta(v, "coluna", "Letra " + v);
+    const topo = porta("todas", "frontao", T.todas);
+    topo.append(el("span", "", T.todas), estrelas("todas"));
+    const colunas = el("div", "colunas" + (T.alvos.length > 5 ? " duas-filas" : ""));
+    T.alvos.forEach((v) => {
+      const c = porta(v, "coluna", v);
       c.append(el("span", "letra", v), estrelas(v));
       colunas.appendChild(c);
     });
@@ -71,18 +94,49 @@
   }
 
   // ---------- Tarefas de cada etapa ----------
-  const outras = (v) => VOGAIS.filter((x) => x !== v);
+  const outras = (v) => T.alvos.filter((x) => x !== v);
+  // Escolhas erradas que não se confundem de ouvido com a certa.
+  const distintas = (v, n) => baralhar(outras(v).filter((x) => !T.evita[v].includes(x))).slice(0, n);
 
   function tarefaPalavra(v, usadas) {
-    const boas = PALAVRAS.filter((x) => x.v === v);
+    const boas = T.palavras.filter((x) => x.v === v);
     const novas = boas.filter((x) => !usadas.has(x.p));
     const certa = baralhar(novas.length ? novas : boas)[0];
     usadas.add(certa.p);
-    const erradas = baralhar(PALAVRAS.filter((x) => x.v !== v && !EVITA[v].includes(x.v))).slice(0, 2);
+    const erradas = baralhar(T.palavras.filter((x) => x.v !== v && !T.evita[v].includes(x.v))).slice(0, 2);
     return { k: "palavra", v, certa, opcoes: baralhar([certa].concat(erradas)) };
   }
 
+  // Ditongo que falta: a palavra tem de ter mais do que o ditongo (não serve "eu").
+  function tarefaFalta(v, usadas) {
+    const boas = T.palavras.filter((x) => x.v === v && x.p !== v);
+    const novas = boas.filter((x) => !usadas.has(x.p));
+    const palavra = baralhar(novas.length ? novas : boas)[0];
+    usadas.add(palavra.p);
+    return { k: "falta", v, palavra, opcoes: baralhar([v].concat(distintas(v, 2))) };
+  }
+
+  function tarefasDitongos(etapa) {
+    const usadas = new Set();
+    if (etapa !== "todas") {
+      return [
+        { k: "conhece", v: etapa, exemplo: T.palavras.filter((x) => x.v === etapa).sort((a, b) => !!b.e - !!a.e)[0] },
+        { k: "letra", v: etapa, opcoes: baralhar([etapa].concat(distintas(etapa, 2))) },
+        tarefaPalavra(etapa, usadas),
+        { k: "manuscrita", v: etapa, opcoes: baralhar([etapa].concat(distintas(etapa, 2))) },
+        { k: "escreve", v: etapa },
+        tarefaFalta(etapa, usadas),
+      ];
+    }
+    const [a, b, c, d, e, f, g, h] = baralhar(T.alvos);
+    return [tarefaPalavra(a, usadas), tarefaFalta(b, usadas), tarefaPalavra(c, usadas), tarefaFalta(d, usadas),
+      { k: "manuscrita", v: e, opcoes: baralhar([e].concat(distintas(e, 2))) }, tarefaFalta(f, usadas),
+      { k: "escreve", v: g, soLivre: true }, { k: "escreve", v: h, soLivre: true }];
+  }
+
   function tarefas(etapa) {
+    if (T.id === "ditongos") return tarefasDitongos(etapa);
+    const VOGAIS = T.alvos;
     const usadas = new Set();
     if (etapa !== "todas") {
       return [
@@ -97,7 +151,7 @@
     }
     const lista = [];
     VOGAIS.forEach((v) => {
-      const deOuvido = baralhar(PALAVRAS.filter((x) => x.v === v && x.ouve !== false))[0];
+      const deOuvido = baralhar(T.palavras.filter((x) => x.v === v && x.ouve !== false))[0];
       lista.push(deOuvido ? { k: "ouve", v, palavra: deOuvido, opcoes: VOGAIS } : { k: "letra", v, opcoes: baralhar(VOGAIS) });
     });
     const [a, b, c] = baralhar(VOGAIS);
@@ -121,8 +175,7 @@
   function sair() {
     jogo = null;
     Voz.calar();
-    desenharTemplo();
-    ver("templo");
+    escolherTemplo(T);
   }
 
   function seguinte() {
@@ -143,9 +196,9 @@
     const f = $("fim-letra");
     f.innerHTML = "";
     f.classList.toggle("todas", etapa === "todas");
-    if (etapa === "todas") f.textContent = VOGAIS.join(" ");
+    if (etapa === "todas") f.textContent = T.alvos.join(" ");
     else f.appendChild(Escrita.mostrar(etapa));
-    $("fim-titulo").textContent = etapa === "todas" ? "Já conheces todas as vogais!" : "Já conheces a letra " + etapa + "!";
+    $("fim-titulo").textContent = "Já conheces " + (etapa === "todas" ? T.todas.toLowerCase() : T.um + " " + etapa) + "!";
     $("fim-estrelas").textContent = "⭐".repeat(estrelas);
     $("fim-estrelas").setAttribute("aria-label", estrelas + " estrelas");
     ver("fim");
@@ -210,49 +263,92 @@
     return botoes;
   }
 
-  const botaoLetra = (v) => tecla("cartao so-letra", v);
+  const botaoLetra = (v) => tecla("cartao so-letra" + (v.length > 1 ? " dupla" : ""), v);
+
+  // A palavra com o ditongo a cores.
+  function palavraMarcada(x) {
+    const s = el("span", "pal");
+    const i = x.v.length > 1 ? x.p.toLowerCase().indexOf(x.v) : -1;
+    if (i < 0) s.textContent = x.p;
+    else s.append(x.p.slice(0, i), el("b", "", x.p.slice(i, i + x.v.length)), x.p.slice(i + x.v.length));
+    return s;
+  }
 
   const FAZER = {
     conhece(t, palco) {
       const caixa = el("div", "conhece");
       const imprensa = el("div");
-      imprensa.append(el("span", "imprensa", t.v), el("span", "imprensa", t.v.toUpperCase()));
       const mao = el("div");
-      mao.append(Escrita.mostrar(t.v), Escrita.mostrar(t.v.toUpperCase()));
+      imprensa.append(el("span", "imprensa", t.v));
+      mao.append(Escrita.mostrar(t.v));
       caixa.append(imprensa, mao);
+      const pecas = [T.frases.esta, T.idAlvo(t.v)];
+      if (t.exemplo) {
+        const ex = el("div", "exemplo");
+        if (t.exemplo.e) ex.append(el("span", "ima", t.exemplo.e));
+        ex.append(palavraMarcada(t.exemplo));
+        caixa.append(ex);
+        pecas.push(300, "f-como-em", idPalavra(t.exemplo.p));
+      } else {
+        imprensa.append(el("span", "imprensa", t.v.toUpperCase()));
+        mao.append(Escrita.mostrar(t.v.toUpperCase()));
+      }
       const b = tecla("btn green big", "Seguinte");
       b.addEventListener("click", seguinte);
       palco.append(caixa, b);
-      perguntar("f-esta", t.v, ["f-esta", idLetra(t.v)]);
-      $("pergunta").textContent = "Esta é a letra " + t.v + ".";
+      perguntar(T.frases.esta, t.v, pecas);
+      $("pergunta").textContent = FRASES[T.frases.esta].t.replace("…", " " + t.v + (t.exemplo ? ", como em " + t.exemplo.p : "") + ".");
     },
 
     letra(t, palco) {
-      escolhas(palco, t.opcoes, t.v, idLetra(t.v), botaoLetra);
-      perguntar("f-toca", t.v, ["f-toca", idLetra(t.v)]);
+      escolhas(palco, t.opcoes, t.v, T.idAlvo(t.v), botaoLetra);
+      perguntar(T.frases.toca, t.v, [T.frases.toca, T.idAlvo(t.v)]);
     },
 
     ouve(t, palco) {
       palco.appendChild(el("div", "imagem-so", t.palavra.e));
-      escolhas(palco, t.opcoes, t.v, idLetra(t.v), botaoLetra);
+      escolhas(palco, t.opcoes, t.v, T.idAlvo(t.v), botaoLetra);
       perguntar("f-ouve", t.palavra.p, ["f-ouve", idPalavra(t.palavra.p)]);
     },
 
+    // Palavra com um espaço no lugar do ditongo. Ouve-se inteira.
+    falta(t, palco) {
+      const i = t.palavra.p.toLowerCase().indexOf(t.v);
+      const cartao = el("div", "lacuna");
+      if (t.palavra.e) cartao.append(el("span", "ima", t.palavra.e));
+      const pal = el("span", "pal");
+      const vazio = el("b", "vazio", t.v);
+      pal.append(t.palavra.p.slice(0, i), vazio, t.palavra.p.slice(i + t.v.length));
+      cartao.append(pal);
+      palco.appendChild(cartao);
+      const j = jogo;
+      // Quando a pergunta fecha (certa ou à segunda errada), a palavra completa-se.
+      const olhar = new MutationObserver(() => {
+        if (j.fechado !== j.i || !palco.contains(vazio)) return;
+        olhar.disconnect(); // mudar a classe voltava a chamar isto, sem fim
+        vazio.classList.remove("vazio");
+      });
+      escolhas(palco, t.opcoes, t.v, idPalavra(t.palavra.p), botaoLetra);
+      olhar.observe(palco, { subtree: true, attributes: true, attributeFilter: ["class"] });
+      perguntar("f-que-falta", t.palavra.p, ["f-ouve-palavra", idPalavra(t.palavra.p), 300, "f-que-falta"]);
+    },
+
     manuscrita(t, palco) {
-      escolhas(palco, t.opcoes, t.v, idLetra(t.v), (v) => {
-        const b = tecla("cartao so-manuscrita");
+      escolhas(palco, t.opcoes, t.v, T.idAlvo(t.v), (v) => {
+        const b = tecla("cartao so-manuscrita" + (v.length > 1 ? " dupla" : ""));
         b.setAttribute("aria-label", v + " manuscrito");
         b.appendChild(Escrita.mostrar(t.maiuscula ? v.toUpperCase() : v));
         return b;
       });
-      perguntar("f-manuscrita", t.v, ["f-manuscrita", idLetra(t.v)]);
+      perguntar(T.frases.mao, t.v, [T.frases.mao, T.idAlvo(t.v)]);
     },
 
     palavra(t, palco) {
       const casas = {};
       const botoes = escolhas(palco, t.opcoes, t.certa, idPalavra(t.certa.p), (x) => {
         const b = tecla("cartao so-palavra");
-        b.append(el("span", "ima", x.e), el("span", "pal", x.p));
+        if (t.opcoes.some((o) => o.e)) b.append(el("span", "ima", x.e || ""));
+        b.append(el("span", "pal", x.p));
         return b;
       });
       // Cada palavra tem o seu botão de ouvir, para não responder sem querer.
@@ -269,9 +365,9 @@
       function destacar(id) {
         Object.keys(casas).forEach((k) => casas[k].classList.toggle("falada", k === id));
       }
-      const pecas = ["f-comeca", idLetra(t.v), 700];
+      const pecas = [T.frases.palavra, T.idAlvo(t.v), 700];
       t.opcoes.forEach((x) => pecas.push(idPalavra(x.p), 450));
-      perguntar("f-comeca", t.v, pecas, destacar);
+      perguntar(T.frases.palavra, t.v, pecas, destacar);
     },
 
     // Ver (demonstração), seguir o caminho e, por fim, escrever sem ajuda.
@@ -296,14 +392,27 @@
         return Voz.diz([id]);
       };
 
+      // Diz e escreve o aviso; depois volta a pergunta. O erro tem de se ver sem som.
+      let avisoN = 0;
+      let antes = null;
+      async function avisar(id, minimo) {
+        const n = ++avisoN;
+        if (antes === null) antes = $("pergunta").textContent;
+        texto(id);
+        await Promise.all([Voz.diz([id]), Voz.espera(minimo || 1800)]);
+        if (n !== avisoN) return;
+        if (vivo(j, i) && $("pergunta").textContent === FRASES[id].t) $("pergunta").textContent = antes;
+        antes = null;
+      }
+
       function nova(modo) {
         folha = new Escrita.Folha(papel, letra, modo, {
-          inicioErrado: () => Voz.diz(["f-ponto-verde"]),
+          inicioErrado: () => avisar("f-ponto-verde"),
           falhou: async () => {
             falhas += 1;
             const f = folha;
             Fx.play(papel, "shake");
-            await Voz.diz(["f-quase"]);
+            await avisar("f-quase", 1300);
             if (!vivo(j, i) || folha !== f) return;
             // Sem ajuda e a falhar: volta a mostrar o caminho por baixo.
             if (modo === "livre" && falhas >= 2) {
@@ -354,14 +463,14 @@
         nova("livre");
         folha.ativo = true;
         // Aqui diz-se que letra é para escrever.
-        $("pergunta").textContent = "Escreve a letra " + letra + ".";
-        j.ouvir = () => Voz.diz(["f-escreve", idLetra(t.v)]);
+        $("pergunta").textContent = "Escreve " + T.um + " " + letra + ".";
+        j.ouvir = () => Voz.diz([T.frases.escreve, T.idAlvo(t.v)]);
         j.ouvir();
         return;
       }
       nova("guia");
-      const abertura = t.maiuscula ? ["f-maiuscula", 200, "f-ve", idLetra(t.v)] : ["f-ve", idLetra(t.v)];
-      $("pergunta").textContent = t.maiuscula ? "Agora, a letra maiúscula." : "Vê como se escreve a letra " + t.v + ".";
+      const abertura = t.maiuscula ? ["f-maiuscula", 200, T.frases.ve, T.idAlvo(t.v)] : [T.frases.ve, T.idAlvo(t.v)];
+      $("pergunta").textContent = t.maiuscula ? "Agora, a letra maiúscula." : "Vê como se escreve " + T.um + " " + t.v + ".";
       j.ouvir = () => Voz.diz(abertura);
       verOutra.disabled = limpar.disabled = true;
       await j.ouvir();
@@ -378,9 +487,6 @@
   Voz.pronto.then(() => {
     $("faixa").hidden = !ENSAIO;
     if (jogador) $("quem").appendChild(Conta.chip(jogador));
-    const f = Voz.falta();
-    if (!ENSAIO && (f.aprovar.length || f.gravar.length)) return ver("fechado");
-    desenharTemplo();
-    ver("templo");
+    escolherTemplo(T);
   });
 })();

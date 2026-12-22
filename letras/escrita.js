@@ -1,6 +1,6 @@
 // Escrita manuscrita com caneta ou dedo.
 // Cada letra tem um ou mais traços, na ordem e na direção em que se escrevem.
-// Coordenadas numa folha de 400 x 400.
+// Coordenadas numa folha com 400 de altura; as letras sozinhas têm 400 de largura.
 (() => {
   "use strict";
 
@@ -20,6 +20,90 @@
     O: { linhas: LINHAS_MAI, tracos: ["M206 62 C140 62 112 134 112 198 C112 276 146 330 200 330 C258 330 288 268 288 196 C288 124 258 62 214 62 C182 62 166 96 174 132"] },
     U: { linhas: LINHAS_MAI, tracos: ["M98 118 C88 62 150 48 154 106 L154 244 C154 356 262 356 268 238 L268 62 L268 268 C268 336 314 342 324 308 C328 288 308 282 302 296"] },
   };
+
+  // ---------- Ditongos em letra ligada ----------
+  // Junta duas minúsculas num só gesto, como no livro: a saída da primeira entra na
+  // subida da segunda. O ponto do i e o til fazem-se no fim. Antes do "o" levanta-se a caneta.
+  const TIL = [[120, 98], [134, 64, 158, 62, 176, 78], [194, 94, 216, 92, 232, 62]];
+
+  // "M x y C a b c d e f L x y" -> [[x, y], [6 números], ...]
+  function ler(d) {
+    const p = [];
+    d.match(/[MCL][^MCL]*/g).forEach((t) => {
+      const n = t.slice(1).trim().split(/[ ,]+/).map(Number);
+      if (t[0] === "M") p.push(n);
+      else if (t[0] === "L") {
+        const a = p[p.length - 1].slice(-2);
+        p.push([a[0], a[1], n[0], n[1], n[0], n[1]]);
+      } else for (let i = 0; i < n.length; i += 6) p.push(n.slice(i, i + 6));
+    });
+    return p;
+  }
+  const escrever = (p) => p.map((n, i) => (i ? "C" : "M") + n.map((v) => +v.toFixed(1)).join(" ")).join(" ");
+  const desviar = (p, dx) => p.map((n) => n.map((v, i) => (i % 2 ? v : v + dx)));
+
+  // Corta a subida inicial à altura y e fica com o resto.
+  function entrarEm(p, y) {
+    const [a, c] = [p[0], p[1]];
+    const pts = [a, c.slice(0, 2), c.slice(2, 4), c.slice(4, 6)];
+    const meio = (u, v, t) => [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t];
+    const cortar = (t) => {
+      const [q0, q1, q2] = [0, 1, 2].map((i) => meio(pts[i], pts[i + 1], t));
+      const [r0, r1] = [meio(q0, q1, t), meio(q1, q2, t)];
+      return { s: meio(r0, r1, t), r1, q2 };
+    };
+    let de = 0;
+    let ate = 1;
+    for (let i = 0; i < 30; i++) {
+      const t = (de + ate) / 2;
+      if (cortar(t).s[1] > y) de = t;
+      else ate = t;
+    }
+    const k = cortar(de);
+    return [k.s, [...k.r1, ...k.q2, ...pts[3]]].concat(p.slice(2));
+  }
+
+  function compor(texto) {
+    const letras = Array.from(texto.normalize("NFD")).filter((c) => c !== "\u0303");
+    const til = /\u0303/.test(texto.normalize("NFD")); // o til está sempre na primeira letra
+    const [a, b] = letras;
+    const corpo = ler(FORMAS[a].tracos[0]);
+    // Antes do "e", a saída do "o" desce para entrar na laçada.
+    if (a === "o" && b === "e") corpo[corpo.length - 1] = [192, 166, 262, 226, 338, 206];
+    const fim = corpo[corpo.length - 1].slice(-2);
+    const segunda = ler(FORMAS[b].tracos[0]);
+    const tracos = [];
+    let dx;
+    if (b === "o" || b === "a") {
+      dx = fim[0] - (b === "o" ? 112 : 106);
+      tracos.push(corpo, desviar(segunda, dx));
+    } else {
+      const resto = entrarEm(segunda, fim[1]);
+      dx = fim[0] - resto[0][0];
+      tracos.push(corpo.concat(desviar(resto, dx).slice(1)));
+    }
+    if (til) tracos.push(desviar(TIL, a === "o" ? 6 : -2));
+    const pontos = [];
+    if (a === "i") pontos.push(FORMAS.i.tracos[1].ponto[0]);
+    if (b === "i") pontos.push(FORMAS.i.tracos[1].ponto[0] + dx);
+    // Centra na folha, com a mesma margem dos dois lados.
+    const xs = tracos.flatMap((p) => p.flatMap((n) => n.filter((_, i) => i % 2 === 0)));
+    const margem = 58;
+    const puxa = margem - Math.min(...xs);
+    return {
+      linhas: LINHAS_MIN,
+      largura: Math.round(Math.max(...xs) + puxa + margem),
+      tracos: tracos.map((p) => escrever(desviar(p, puxa))).concat(pontos.map((x) => ({ ponto: [x + puxa, 72] }))),
+    };
+  }
+
+  const compostas = {};
+  function formaDe(texto) {
+    if (FORMAS[texto]) return FORMAS[texto];
+    if (!compostas[texto]) compostas[texto] = compor(texto);
+    return compostas[texto];
+  }
+  const larguraDe = (forma) => forma.largura || 400;
 
   function svg(tag, attrs, pai) {
     const e = document.createElementNS(NS, tag);
@@ -47,14 +131,14 @@
   }
 
   function desenharLinhas(s, forma) {
-    forma.linhas.forEach((y, i) => svg("line", { x1: 0, x2: 400, y1: y, y2: y, class: i ? "linha base" : "linha" }, s));
+    forma.linhas.forEach((y, i) => svg("line", { x1: 0, x2: larguraDe(forma), y1: y, y2: y, class: i ? "linha base" : "linha" }, s));
   }
 
   // Letra parada (para mostrar, escolher ou aprovar).
   function mostrar(letra, opcoes) {
     const o = opcoes || {};
-    const forma = FORMAS[letra];
-    const s = svg("svg", { viewBox: "0 0 400 400", class: "manuscrita", "aria-hidden": "true" });
+    const forma = formaDe(letra);
+    const s = svg("svg", { viewBox: "0 0 " + larguraDe(forma) + " 400", class: "manuscrita", "aria-hidden": "true" });
     if (o.linhas) desenharLinhas(s, forma);
     forma.tracos.forEach((t) => {
       if (t.ponto) svg("circle", { cx: t.ponto[0], cy: t.ponto[1], r: 11, class: "tinta-ponto" }, s);
@@ -129,13 +213,20 @@
       return false;
     }
 
+    // Distância da caneta ao sítio onde devia ir. Não conta a tinta gasta: tremer não é erro.
+    get longe() {
+      return this.ultimo ? dist(this.ultimo, this.espera) : 0;
+    }
+
     get acabou() {
       return this.eponto ? this.i === 1 : this.i >= this.alvo.length - 6;
     }
 
     get perdido() {
       const total = this.alvo.length * PASSO;
-      return !this.eponto && (this.fora > total * 0.35 || this.andado > total * 2.2);
+      if (this.eponto) return false;
+      // Afastar-se do caminho é ir para o lado errado: avisa logo, não espera pelo fim.
+      return this.longe > this.folga * (this.acabou ? 3 : 2) || this.fora > total * 0.35 || this.andado > total * 2.2;
     }
   }
 
@@ -144,14 +235,15 @@
   class Folha {
     constructor(caixa, letra, modo, avisos) {
       this.letra = letra;
-      this.forma = FORMAS[letra];
+      this.forma = formaDe(letra);
       this.modo = modo;
       this.avisos = avisos || {};
       this.ativo = false;
       this.id = null;
       this.temCaneta = false;
       caixa.innerHTML = "";
-      this.s = svg("svg", { viewBox: "0 0 400 400", class: "folha " + modo, role: "img", "aria-label": "Escreve a letra " + letra }, caixa);
+      caixa.style.setProperty("--razao", larguraDe(this.forma) / 400);
+      this.s = svg("svg", { viewBox: "0 0 " + larguraDe(this.forma) + " 400", class: "folha " + modo, role: "img", "aria-label": "Escreve " + letra }, caixa);
       desenharLinhas(this.s, this.forma);
       this.gGuia = svg("g", { class: "guia" }, this.s);
       this.gTinta = svg("g", {}, this.s);
@@ -243,6 +335,8 @@
       if (e.pointerId !== this.id) return;
       this.id = null;
       if (this.seg.acabou) return this.fechar();
+      // Largou já fora do caminho: também é erro, mesmo que o risco seja curto.
+      if (this.seg.longe > this.seg.folga * 1.3) return this.errar();
       // Levantou a caneta a meio: pode continuar de onde ficou.
       this.porInicio();
     }
@@ -254,11 +348,15 @@
     }
 
     ver() {
-      if (this.seg.perdido) {
-        this.id = null;
-        this.ativo = false;
-        if (this.avisos.falhou) this.avisos.falhou();
-      }
+      if (this.seg.perdido) this.errar();
+    }
+
+    errar() {
+      this.id = null;
+      this.ativo = false;
+      this.gInicio.style.display = "none";
+      this.tinta.classList.add("errado");
+      if (this.avisos.falhou) this.avisos.falhou();
     }
 
     fechar() {
@@ -307,5 +405,5 @@
     }
   }
 
-  window.Escrita = { FORMAS, Folha, Seguidor, mostrar, pontos };
+  window.Escrita = { FORMAS, formaDe, Folha, Seguidor, mostrar, pontos };
 })();

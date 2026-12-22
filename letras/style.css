@@ -18,6 +18,7 @@ body {
 
 #faixa { background: var(--gold); color: var(--ink-dark); text-align: center; font-weight: 700; padding: 6px 12px; font-size: 15px; }
 #faixa a { color: inherit; }
+#faixa:not([hidden]) ~ main .ecra { min-height: calc(100dvh - 32px); }
 
 .ecra {
   max-width: 1100px;
@@ -32,7 +33,8 @@ body {
 }
 .ecra h1 { font: 900 clamp(28px, 5vw, 44px)/1.1 var(--font); color: var(--marmore); text-wrap: balance; }
 .topo { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-#scr-fechado p { font-size: 20px; font-weight: 700; }
+#templos { display: flex; gap: 8px; }
+#obras { margin: auto; display: grid; gap: 20px; justify-items: center; max-width: 30ch; font-size: 20px; font-weight: 700; }
 
 /* ---------- O templo ---------- */
 #templo { width: min(100%, 860px); margin: auto 0; }
@@ -63,6 +65,9 @@ body {
   background: repeating-linear-gradient(90deg, var(--marmore) 0 14px, #ece4d0 14px 18px);
 }
 .coluna .letra { font-size: clamp(44px, 9vw, 84px); font-weight: 900; line-height: 1; background: var(--marmore); border-radius: 12px; padding: 0 12px 6px; }
+.duas-filas .coluna { height: clamp(120px, 20vh, 170px); }
+.duas-filas { row-gap: 10px; }
+.duas-filas .coluna .letra { font-size: clamp(28px, 6vw, 58px); padding: 0 8px 4px; }
 .degrau { height: 16px; background: var(--marmore-sombra); margin: 8px -10px 0; }
 .estrelas { font-size: clamp(14px, 2.4vw, 22px); letter-spacing: 1px; background: var(--marmore); border-radius: 8px; padding: 2px 4px; white-space: nowrap; }
 #templo button:disabled { opacity: 0.38; }
@@ -101,20 +106,30 @@ body {
 .so-palavra { width: clamp(100px, 27vw, 230px); padding: 14px 6px 18px; }
 .so-palavra .ima { display: block; font-size: clamp(54px, 11vw, 104px); line-height: 1.15; }
 .so-palavra .pal { font-size: clamp(18px, 3.4vw, 32px); font-weight: 800; }
+.escolhas .so-letra.dupla { width: clamp(100px, 22vw, 200px); font-size: clamp(48px, 9vw, 92px); }
+.escolhas .so-manuscrita.dupla { width: clamp(106px, 28vw, 290px); aspect-ratio: 3 / 2; display: grid; align-items: center; }
+.lacuna, .exemplo { background: var(--marmore); color: var(--ink-dark); border-radius: 20px; padding: 12px 32px 18px; display: grid; justify-items: center; }
+.lacuna .ima, .exemplo .ima { font-size: clamp(54px, 13vh, 100px); line-height: 1.15; }
+.lacuna .pal { font-size: clamp(48px, 9vw, 84px); font-weight: 800; line-height: 1.2; }
+.pal b { color: #b3400c; font-weight: inherit; }
+.lacuna .vazio { color: transparent; border-bottom: 6px solid #b3400c; margin: 0 4px; }
+.conhece .exemplo { flex-direction: column; gap: 4px; }
+.conhece .exemplo .pal { font-size: clamp(34px, 6vw, 56px); font-weight: 800; }
 .imagem-so { font-size: clamp(90px, 20vh, 160px); line-height: 1.1; }
 
 .conhece { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
 .conhece > div { background: var(--marmore); color: var(--ink-dark); border-radius: 20px; display: flex; align-items: center; justify-content: center; gap: 24px; padding: 10px 28px; min-height: 180px; }
 .conhece .imprensa { font-size: clamp(90px, 16vw, 150px); font-weight: 900; line-height: 1.1; }
 .conhece .imprensa + .imprensa { margin-left: 12px; }
-.conhece svg { width: clamp(120px, 21vw, 190px); }
+.conhece svg { height: clamp(120px, 21vw, 190px); width: auto; max-width: 78vw; }
+.conhece svg[viewBox="0 0 400 400"] { width: clamp(120px, 21vw, 190px); }
 
 /* ---------- Letra manuscrita e folha ---------- */
 .manuscrita { display: block; width: 100%; height: auto; }
 .tinta { fill: none; stroke: var(--tinta-azul); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
 .tinta.grosso { stroke-width: 24; }
 .tinta-ponto { fill: var(--tinta-azul); }
-.papel { width: min(94vw, calc(100dvh - 250px), 680px); min-width: 260px; }
+.papel { width: min(94vw, calc((100dvh - 250px) * var(--razao, 1)), 980px); min-width: 260px; }
 .folha { display: block; width: 100%; height: auto; background: #fffdf6; border-radius: 18px; touch-action: none; cursor: crosshair; }
 .linha { stroke: #a9cfe0; stroke-width: 3; }
 .linha.base { stroke: #4f93b0; stroke-width: 4; }
@@ -125,6 +140,7 @@ g.guia circle { fill: #dfe3ea; }
 .bico { fill: var(--orange); }
 .chama { animation: chama 0.5s ease 2; transform-box: fill-box; transform-origin: center; }
 @keyframes chama { 50% { transform: scale(1.9); } }
+.tinta.errado { stroke: #d23b2f; }
 .folha.feita .tinta { stroke: var(--green-dark); }
 .acoes { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 
@@ -136,6 +152,7 @@ g.guia circle { fill: #dfe3ea; }
 
 @media (max-width: 480px) {
   #btn-ouvir { padding: 8px 12px; }
+  #quem { display: none; }
   #passos { gap: 5px; }
   #passos i { width: 11px; height: 11px; }
 }

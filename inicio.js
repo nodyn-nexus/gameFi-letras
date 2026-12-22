@@ -144,8 +144,8 @@
       : left > 0
         ? "⏱ " + Math.ceil(left / 60) + " min de nave hoje"
         : "🔒 Mais " + Conta.templesToNext(p) + " templos no Plus";
-    const vogais = (p.letras && p.letras.vogais) || {};
-    $("stat-letras").textContent = "⭐ " + Object.values(vogais).reduce((a, b) => a + b, 0) + "/18";
+    const letras = Object.values(p.letras || {}).flatMap((t) => Object.values(t));
+    $("stat-letras").textContent = "⭐ " + letras.reduce((a, b) => a + b, 0) + "/51"; // 6 etapas de vogais + 11 de ditongos
     $("stat-plus").textContent = "⭐ " + Conta.stars(p) + " · 🃏 " + Conta.cards(p) + "/16";
   }
 

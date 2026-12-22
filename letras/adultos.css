@@ -41,6 +41,8 @@ button:disabled:hover { border-color: var(--linha); }
 input, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--linha); border-radius: 8px; background: #fff; }
 
 header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+#templos { display: flex; gap: 8px; margin-top: 14px; }
+#templos [aria-pressed="true"] { border-color: var(--azul); background: #e3f0f7; font-weight: 600; }
 .resumo { margin: 12px 0 20px; }
 nav { display: flex; gap: 8px; border-bottom: 1px solid var(--linha); overflow-x: auto; }
 nav button { border: 0; border-radius: 0; background: none; border-bottom: 3px solid transparent; white-space: nowrap; }
@@ -51,16 +53,15 @@ nav span { color: var(--fraca); font-weight: 400; }
 .grupo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .peca { display: grid; grid-template-columns: 72px 1fr auto; gap: 6px 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--linha); }
 .peca .desenho { font-size: 34px; text-align: center; }
-.peca .desenho svg { width: 72px; height: 72px; display: block; background: #fff; border: 1px solid var(--linha); border-radius: 6px; }
+.peca .desenho svg { width: auto; max-width: 100%; height: 72px; display: block; background: #fff; border: 1px solid var(--linha); border-radius: 6px; }
 .peca .texto { font-size: 19px; }
 .peca .dica { color: var(--fraca); font-size: 14px; }
 .peca .acoes { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .peca .nota { grid-column: 2 / -1; }
 .peca.ok .estado { color: var(--verde); }
 .peca.mudar .estado { color: var(--rubro); }
-.forma .desenho, .forma { --lado: 120px; }
-.forma { grid-template-columns: 120px 1fr auto; }
-.forma .desenho svg { width: 120px; height: 120px; }
+.forma { grid-template-columns: 190px 1fr auto; }
+.forma .desenho svg { height: 120px; }
 
 #cabine { background: #fff; border: 1px solid var(--linha); border-radius: 12px; padding: 20px; text-align: center; }
 .conta { color: var(--fraca); }
@@ -86,8 +87,9 @@ li { margin: 6px 0; max-width: 62ch; }
 .manuscrita .inicio { fill: #22a35a; }
 
 @media (max-width: 560px) {
-  .peca, .forma { grid-template-columns: 72px 1fr; }
-  .forma .desenho svg { width: 72px; height: 72px; }
+  .peca { grid-template-columns: 72px 1fr; }
+  .forma { grid-template-columns: 120px 1fr; }
+  .forma .desenho svg { height: 76px; }
   .peca .acoes { grid-column: 1 / -1; justify-content: flex-start; }
   .peca .nota { grid-column: 1 / -1; }
 }

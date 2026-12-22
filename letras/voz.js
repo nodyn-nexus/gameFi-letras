@@ -88,12 +88,11 @@
     return { texto: peca.texto, estado: "rever", nota: "" };
   }
 
-  // O que ainda falta para o templo abrir às crianças.
-  function falta() {
-    const C = window.Conteudo;
+  // O que ainda falta para um templo abrir às crianças.
+  function falta(templo) {
     return {
-      aprovar: C.FALAS.concat(C.FORMAS).filter((x) => estadoDe(x).estado !== "ok"),
-      gravar: C.FALAS.filter((x) => !endereco(x)),
+      aprovar: templo.falas.concat(templo.formas).filter((x) => estadoDe(x).estado !== "ok"),
+      gravar: templo.falas.filter((x) => !endereco(x)),
     };
   }
 

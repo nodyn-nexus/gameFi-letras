@@ -17,15 +17,36 @@
     return b;
   };
 
+  // ---------- Templo escolhido ----------
+  const pedido = new URLSearchParams(location.search).get("t");
+  let T = Conteudo.TEMPLOS.find((t) => t.id === pedido) || Conteudo.TEMPLOS[0];
+
+  function escolherTemplo(t) {
+    T = t;
+    history.replaceState(null, "", "?t=" + t.id);
+    const i = T.falas.findIndex((f) => !Voz.endereco(f));
+    atual = i < 0 ? 0 : i;
+    $("titulo").textContent = T.nome;
+    $("ir-ensaio").href = "index.html?ensaio=1&t=" + T.id;
+    abrir($("gravar").hidden ? "validar" : "gravar");
+  }
+
+  function mostrarTemplos() {
+    const caixa = $("templos");
+    caixa.innerHTML = "";
+    Conteudo.TEMPLOS.forEach((t) => {
+      const f = Voz.falta(t);
+      const b = botao(t.curto + (f.aprovar.length + f.gravar.length ? "" : " ✓"), () => { if (!gravador) escolherTemplo(t); });
+      b.setAttribute("aria-pressed", String(t === T));
+      caixa.appendChild(b);
+    });
+  }
+
   // ---------- Entrada ----------
   function entrar() {
     $("porta").hidden = true;
     $("area").hidden = false;
-    Voz.pronto.then(() => {
-      const i = Conteudo.FALAS.findIndex((f) => !Voz.endereco(f));
-      atual = i < 0 ? 0 : i;
-      abrir("validar");
-    });
+    Voz.pronto.then(() => escolherTemplo(T));
   }
   $("porta").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -50,18 +71,21 @@
   }
   ["validar", "gravar", "guardar"].forEach((n) => $("aba-" + n).addEventListener("click", () => abrir(n)));
 
-  const TODAS = Conteudo.FORMAS.concat(Conteudo.FALAS);
+  const pecas = () => T.formas.concat(T.falas);
 
   function contar() {
-    const f = Voz.falta();
-    const nota = TODAS.filter((x) => Voz.estadoDe(x).estado === "mudar").length;
-    $("aba-validar").querySelector("span").textContent = TODAS.length - f.aprovar.length + "/" + TODAS.length;
-    $("aba-gravar").querySelector("span").textContent = Conteudo.FALAS.length - f.gravar.length + "/" + Conteudo.FALAS.length;
+    const f = Voz.falta(T);
+    const n = pecas().length;
+    const nota = Conteudo.FORMAS.concat(Conteudo.FALAS).filter((x) => Voz.estadoDe(x).estado === "mudar").length;
+    $("aba-validar").querySelector("span").textContent = n - f.aprovar.length + "/" + n;
+    $("aba-gravar").querySelector("span").textContent = T.falas.length - f.gravar.length + "/" + T.falas.length;
     $("resumo").textContent = f.aprovar.length || f.gravar.length
       ? "O templo ainda está fechado para as crianças: faltam aprovar " + f.aprovar.length + " peças e gravar " + f.gravar.length + "."
       : "Está tudo aprovado e gravado. O templo está aberto neste aparelho.";
-    $("guardar-resumo").textContent = "Neste browser: " + Voz.locais.size + " gravações, "
-      + (TODAS.length - f.aprovar.length) + " peças aprovadas e " + nota + " por mudar.";
+    const ok = Conteudo.FORMAS.concat(Conteudo.FALAS).filter((x) => Voz.estadoDe(x).estado === "ok").length;
+    $("guardar-resumo").textContent = "Nos dois templos, neste browser: " + Voz.locais.size + " gravações, "
+      + ok + " peças aprovadas e " + nota + " por mudar.";
+    mostrarTemplos();
   }
 
   // ---------- 1. Validar ----------
@@ -111,12 +135,13 @@
   function listarValidar() {
     const caixa = $("lista-validar");
     caixa.innerHTML = "";
-    ["Formas", "Letras", "Palavras", "Frases"].forEach((tipo) => {
-      const pecas = TODAS.filter((x) => x.tipo === tipo);
+    ["Formas", "Letras", "Ditongos", "Palavras", "Frases"].forEach((tipo) => {
+      const lista = pecas().filter((x) => x.tipo === tipo);
+      if (!lista.length) return;
       const topo = el("div", "grupo");
-      topo.appendChild(el("h2", "", tipo === "Formas" ? "Letras manuscritas (o ponto verde é onde se começa)" : tipo));
+      topo.appendChild(el("h2", "", tipo === "Formas" ? "Formas manuscritas (o ponto verde é onde se começa)" : tipo));
       caixa.appendChild(topo);
-      pecas.forEach((x) => caixa.appendChild(linhaValidar(x)));
+      lista.forEach((x) => caixa.appendChild(linhaValidar(x)));
     });
   }
 
@@ -128,7 +153,7 @@
   const ouvinte = new Audio();
   const LIMITE_MS = 10000;
 
-  const fala = () => Conteudo.FALAS[atual];
+  const fala = () => T.falas[atual];
   const dizer = (t) => { $("cab-estado").textContent = t; };
 
   function largarEnsaio() {
@@ -140,7 +165,7 @@
   function mostrarCabine(mensagem) {
     largarEnsaio();
     const f = fala();
-    $("cab-conta").textContent = f.tipo + " · " + (atual + 1) + " de " + Conteudo.FALAS.length;
+    $("cab-conta").textContent = f.tipo + " · " + (atual + 1) + " de " + T.falas.length;
     $("cab-desenho").textContent = f.desenho || "";
     $("cab-texto").textContent = f.texto;
     $("cab-dica").textContent = f.dica;
@@ -162,7 +187,7 @@
   function listarGravar() {
     const caixa = $("lista-gravar");
     caixa.innerHTML = "";
-    Conteudo.FALAS.forEach((f, i) => {
+    T.falas.forEach((f, i) => {
       const tem = Voz.endereco(f);
       const r = el("div", "peca" + (tem ? " ok" : ""));
       const meio = el("div");
@@ -329,14 +354,14 @@
       return;
     }
     // Passa à próxima que ainda falta.
-    const n = Conteudo.FALAS.length;
+    const n = T.falas.length;
     let prox = -1;
-    for (let k = 1; k < n && prox < 0; k++) if (!Voz.endereco(Conteudo.FALAS[(atual + k) % n])) prox = (atual + k) % n;
+    for (let k = 1; k < n && prox < 0; k++) if (!Voz.endereco(T.falas[(atual + k) % n])) prox = (atual + k) % n;
     if (prox >= 0) atual = prox;
     mostrarCabine(prox < 0 ? "Está tudo gravado. Passa ao passo 3." : "«" + f.texto + "» ficou guardada.");
   });
   const saltar = (d) => {
-    atual = (atual + d + Conteudo.FALAS.length) % Conteudo.FALAS.length;
+    atual = (atual + d + T.falas.length) % T.falas.length;
     mostrarCabine();
   };
   $("cab-antes").addEventListener("click", () => saltar(-1));
@@ -352,7 +377,7 @@
 
   $("btn-exportar").addEventListener("click", async () => {
     const sai = { tipo: "gameFi-letras", versao: 1, em: new Date().toISOString(), revisao: {}, audios: {} };
-    TODAS.forEach((x) => {
+    Conteudo.FORMAS.concat(Conteudo.FALAS).forEach((x) => {
       const r = Voz.revisao[x.id]; // inclui aprovações retiradas
       if (r && r.texto === x.texto) sai.revisao[x.id] = r;
     });
