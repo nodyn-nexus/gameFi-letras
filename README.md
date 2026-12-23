@@ -15,7 +15,7 @@ Cada templo só abre às crianças com tudo o que é dele aprovado e gravado. "E
 Mudar um texto em `letras/conteudo.js` anula a aprovação e a gravação dessa peça.
 Mudar uma forma em `letras/escrita.js` obriga a subir a "versão" dela em `conteudo.js`.
 
-- `letras/conteudo.js`: vogais, ditongos, palavras e frases (tudo o que se ouve). As palavras dos ditongos só usam vogais, p, t e l
+- `letras/conteudo.js`: vogais, ditongos, palavras e frases (tudo o que se ouve). As palavras dos ditongos só usam vogais, p, t e l (exceto "mãe")
 - `letras/voz.js`: gravações, aprovações e reprodução
 - `letras/escrita.js`: formas manuscritas, folha e correção do traço
 - `letras/game.js`: etapas e perguntas

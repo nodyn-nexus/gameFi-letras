@@ -7,8 +7,8 @@
   // Ordem do livro: i, u, o, a, e.
   const VOGAIS = ["i", "u", "o", "a", "e"];
 
-  // Ditongos pela ordem do livro. Falta "ãe": não há palavra com ele só com p, t, l e vogais.
-  const DITONGOS = ["iu", "ui", "oi", "ou", "ai", "au", "ão", "ei", "eu", "õe"];
+  // Ditongos pela ordem do livro.
+  const DITONGOS = ["iu", "ui", "oi", "ou", "ai", "au", "ão", "ei", "eu", "ãe", "õe"];
 
   // Frases fixas. As que acabam em reticências são seguidas de uma letra ou de uma palavra.
   const FRASES = {
@@ -74,7 +74,8 @@
   const EVITA = { i: ["e"], e: ["i"], u: ["o"], o: ["u"], a: [] };
 
   // Palavras dos ditongos: só vogais, p, t e l (as primeiras consoantes do livro),
-  // cada uma com um só ditongo. livro: página dos recursos "Vamos!" onde aparece.
+  // cada uma com um só ditongo. Única exceção: "mãe", porque não há outra para o "ãe".
+  // livro: página dos recursos "Vamos!" onde aparece.
   const PALAVRAS_DITONGOS = [
     { p: "piu", v: "iu", e: "🐤" },
     { p: "poliu", v: "iu" },
@@ -100,13 +101,14 @@
     { p: "eu", v: "eu", livro: 50 },
     { p: "teu", v: "eu", livro: 44 },
     { p: "leu", v: "eu" },
+    { p: "mãe", v: "ãe", e: "👩", livro: 58 },
     { p: "põe", v: "õe", e: "🐔", livro: 58 },
   ];
 
   // Ditongos parecidos de ouvido: não aparecem juntos nas escolhas.
   const EVITA_DITONGOS = {
-    iu: ["eu", "ui", "ou"], ui: ["oi", "iu"], oi: ["ui", "õe"], ou: ["au", "iu"], ai: ["ei"], au: ["ão", "ou"], "ão": ["au"],
-    ei: ["ai"], eu: ["iu"], "õe": ["oi"],
+    iu: ["eu", "ui", "ou"], ui: ["oi", "iu"], oi: ["ui", "õe"], ou: ["au", "iu"], ai: ["ei", "ãe"], au: ["ão", "ou"], "ão": ["au"],
+    ei: ["ai", "ãe"], eu: ["iu"], "ãe": ["ai", "ei", "õe"], "õe": ["oi", "ãe"],
   };
 
   const semAcentos = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");

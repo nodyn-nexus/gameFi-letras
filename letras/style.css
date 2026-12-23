@@ -66,8 +66,11 @@ body {
 }
 .coluna .letra { font-size: clamp(44px, 9vw, 84px); font-weight: 900; line-height: 1; background: var(--marmore); border-radius: 12px; padding: 0 12px 6px; }
 .duas-filas .coluna { height: clamp(120px, 20vh, 170px); }
-.duas-filas { row-gap: 10px; }
-.duas-filas .coluna .letra { font-size: clamp(28px, 6vw, 58px); padding: 0 8px 4px; }
+/* Seis em cima e cinco ao centro, em baixo. */
+.duas-filas { grid-template-columns: repeat(12, 1fr); gap: 10px clamp(3px, 0.8vw, 9px); }
+.duas-filas .coluna { grid-column: span 2; }
+.duas-filas .coluna:nth-child(7) { grid-column: 2 / span 2; }
+.duas-filas .coluna .letra { font-size: clamp(26px, 6vw, 58px); padding: 0 6px 4px; }
 .degrau { height: 16px; background: var(--marmore-sombra); margin: 8px -10px 0; }
 .estrelas { font-size: clamp(14px, 2.4vw, 22px); letter-spacing: 1px; background: var(--marmore); border-radius: 8px; padding: 2px 4px; white-space: nowrap; }
 #templo button:disabled { opacity: 0.38; }

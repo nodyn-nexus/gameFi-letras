@@ -145,7 +145,7 @@
         ? "⏱ " + Math.ceil(left / 60) + " min de nave hoje"
         : "🔒 Mais " + Conta.templesToNext(p) + " templos no Plus";
     const letras = Object.values(p.letras || {}).flatMap((t) => Object.values(t));
-    $("stat-letras").textContent = "⭐ " + letras.reduce((a, b) => a + b, 0) + "/51"; // 6 etapas de vogais + 11 de ditongos
+    $("stat-letras").textContent = "⭐ " + letras.reduce((a, b) => a + b, 0) + "/54"; // 6 etapas de vogais + 12 de ditongos
     $("stat-plus").textContent = "⭐ " + Conta.stars(p) + " · 🃏 " + Conta.cards(p) + "/16";
   }
 
