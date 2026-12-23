@@ -10,7 +10,8 @@
   let T = TEMPLOS.find((t) => t.id === pedido.get("t")) || TEMPLOS[0];
   const jogador = Conta.current();
   if (!jogador && !ENSAIO) {
-    location.replace("../index.html");
+    // Sem jogador: escolhe-se um e volta-se a este templo.
+    location.replace("../index.html#letras=" + T.id);
     return;
   }
 
@@ -486,6 +487,11 @@
   // ---------- Arranque ----------
   Voz.pronto.then(() => {
     $("faixa").hidden = !ENSAIO;
+    // Sem voz não há jogo: se o browser não tocar, diz-se porquê.
+    Voz.avisar((razao) => {
+      $("sem-som").hidden = !razao;
+      $("sem-som").textContent = razao ? "🔇 O som não tocou. Carrega em Ouvir. (" + razao + ")" : "";
+    });
     if (jogador) $("quem").appendChild(Conta.chip(jogador));
     escolherTemplo(T);
   });

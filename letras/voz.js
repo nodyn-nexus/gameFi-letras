@@ -120,6 +120,9 @@
     parar = null;
   }
 
+  let avisoDeSom = () => {};
+  const avisar = (f) => { avisoDeSom = f; };
+
   function tocar(url) {
     return new Promise((fim) => {
       let limite = 0;
@@ -131,11 +134,16 @@
       };
       parar = acabar;
       som.onended = acabar;
-      som.onerror = acabar;
+      som.onerror = () => {
+        avisoDeSom(som.error ? "erro " + som.error.code : "erro");
+        acabar();
+      };
+      som.onplaying = () => avisoDeSom("");
       limite = setTimeout(acabar, 12000);
       som.src = url;
       som.play().catch((err) => {
         console.warn("Som não tocou:", err.message);
+        if (parar === acabar && err.name !== "AbortError") avisoDeSom(err.name);
         acabar();
       });
     });
@@ -164,5 +172,5 @@
     return true;
   }
 
-  window.Voz = { pronto, guardar, apagar, endereco, rever, estadoDe, falta, diz, calar, locais, revisao, espera };
+  window.Voz = { pronto, guardar, apagar, endereco, rever, estadoDe, falta, diz, calar, locais, revisao, espera, avisar };
 })();

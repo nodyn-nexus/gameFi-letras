@@ -18,6 +18,7 @@ body {
 
 #faixa { background: var(--gold); color: var(--ink-dark); text-align: center; font-weight: 700; padding: 6px 12px; font-size: 15px; }
 #faixa a { color: inherit; }
+#sem-som { background: #d23b2f; color: #fff; text-align: center; font-weight: 700; padding: 8px 12px; }
 #faixa:not([hidden]) ~ main .ecra { min-height: calc(100dvh - 32px); }
 
 .ecra {

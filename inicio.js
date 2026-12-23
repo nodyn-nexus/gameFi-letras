@@ -10,6 +10,17 @@
   let pickAva = null;
   let avaGroup = 0;
 
+  // Quem veio das Letras sem jogador volta para lá depois de o escolher.
+  const volta = (location.hash.match(/^#letras=([a-z]+)$/) || [])[1];
+  function entrar() {
+    if (volta) {
+      location.replace("letras/index.html?t=" + volta);
+      return;
+    }
+    renderGames();
+    show("games");
+  }
+
   function show(name) {
     Object.keys(screens).forEach((k) => { screens[k].hidden = k !== name; });
     window.scrollTo(0, 0);
@@ -48,8 +59,7 @@
           return;
         }
         Conta.select(p.id);
-        renderGames();
-        show("games");
+        entrar();
       });
       grid.appendChild(b);
     });
@@ -115,8 +125,7 @@
       $("new-error").hidden = false;
       return;
     }
-    renderGames();
-    show("games");
+    entrar();
   });
 
   $("btn-new-back").addEventListener("click", () => {
