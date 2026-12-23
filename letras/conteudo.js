@@ -130,6 +130,17 @@
     })))
     .concat(Object.keys(FRASES).map((id) => ({ id, tipo: "Frases", texto: FRASES[id].t, dica: FRASES[id].d })));
 
+  // Ajuda para gravar os sons nasais (só a vê o adulto).
+  const NASAIS = {
+    "ãe": "Som nasal: deixa sair o ar pela boca e pelo nariz, do princípio ao fim. Não pode soar a «ai».",
+    "ão": "Som nasal: deixa sair o ar pela boca e pelo nariz, do princípio ao fim. Não pode soar a «au».",
+    "õe": "Som nasal: deixa sair o ar pela boca e pelo nariz, do princípio ao fim. Não pode soar a «oi».",
+  };
+  FALAS.forEach((f) => {
+    const som = f.tipo !== "Frases" && Object.keys(NASAIS).find((n) => f.texto.includes(n));
+    if (som) f.nasal = NASAIS[som];
+  });
+
   // Formas manuscritas a aprovar (não se gravam).
   const FORMAS = VOGAIS.flatMap((v) => [
     { id: idForma(v, false), tipo: "Formas", letra: v, texto: v + " minúsculo manuscrito, versão 1" },

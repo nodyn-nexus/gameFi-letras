@@ -67,6 +67,7 @@ nav span { color: var(--fraca); font-weight: 400; }
 .conta { color: var(--fraca); }
 #cab-desenho { font-size: 52px; line-height: 1.2; min-height: 62px; }
 #cab-texto { font-size: clamp(28px, 6vw, 42px); line-height: 1.2; text-wrap: balance; }
+#cab-nasal { background: #e3f0f7; border-radius: 8px; padding: 10px 14px; margin: 0 auto 16px; max-width: 48ch; }
 #cab-dica { color: var(--fraca); margin: 8px auto 16px; max-width: 48ch; }
 #cab-estado { min-height: 24px; margin: 10px 0; }
 .medidor { height: 10px; border-radius: 5px; background: #e6ecef; overflow: hidden; }

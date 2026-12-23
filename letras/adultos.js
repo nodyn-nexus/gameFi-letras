@@ -169,6 +169,8 @@
     $("cab-desenho").textContent = f.desenho || "";
     $("cab-texto").textContent = f.texto;
     $("cab-dica").textContent = f.dica;
+    $("cab-nasal").hidden = !f.nasal;
+    $("cab-nasal").firstElementChild.textContent = f.nasal || "";
     dizer(mensagem || (Voz.endereco(f) ? "Já está gravada. Podes ouvir ou gravar outra vez." : ""));
     botoes();
     listarGravar();
