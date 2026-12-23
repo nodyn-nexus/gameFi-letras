@@ -150,6 +150,7 @@
   let gravador = null;
   let ensaioWav = null; // gravação feita e ainda por aceitar
   let ensaioUrl = null;
+  let ensaioBruto = null; // a mesma gravação sem tratamento, para comparar com e sem estúdio
   const ouvinte = new Audio();
   const LIMITE_MS = 10000;
 
@@ -159,7 +160,7 @@
   function largarEnsaio() {
     ouvinte.pause();
     if (ensaioUrl) URL.revokeObjectURL(ensaioUrl);
-    ensaioWav = ensaioUrl = null;
+    ensaioWav = ensaioUrl = ensaioBruto = null;
   }
 
   function mostrarCabine(mensagem) {
@@ -247,20 +248,15 @@
     mr.onstop = async () => {
       clearInterval(g.relogio);
       clearTimeout(g.limite);
+      clearTimeout(g.espera);
       $("cab-nivel").style.transform = "scaleX(0)";
       fluxo.getTracks().forEach((t) => t.stop());
       gravador = null;
       try {
         if (g.cancelada) return;
         const bruto = await ctx.decodeAudioData(await new Blob(pedacos, { type: mr.mimeType }).arrayBuffer());
-        const wav = await tratar(bruto);
-        if (!wav) dizer("Não ouvi nada. Aproxima-te do microfone e tenta outra vez.");
-        else {
-          ensaioWav = wav;
-          ensaioUrl = URL.createObjectURL(wav);
-          dizer("Ouve com atenção. Se a dicção estiver clara, aceita.");
-          ouvir(ensaioUrl);
-        }
+        ensaioBruto = await tratar(bruto);
+        await preparar();
       } catch (err) {
         dizer("Não consegui tratar o som (" + err.message + "). Tenta outra vez.");
       } finally {
@@ -270,8 +266,34 @@
     };
     gravador = g;
     mr.start();
-    dizer("A gravar… lê a frase e carrega em Parar.");
+    // Um instante sem falar, para o filtro conhecer o ruído da sala.
+    dizer("Silêncio…");
+    g.espera = setTimeout(() => dizer("Fala agora. No fim, carrega em Parar."), 900);
     botoes();
+  }
+
+  // Trata a gravação que está por aceitar, com ou sem som de estúdio, e toca-a.
+  async function preparar() {
+    ouvinte.pause();
+    if (ensaioUrl) URL.revokeObjectURL(ensaioUrl);
+    ensaioWav = ensaioUrl = null;
+    const bruto = ensaioBruto;
+    const estudio = $("cab-estudio").checked;
+    const limpo = Limpar.ruido(bruto);
+    const som = estudio ? await Limpar.voz(limpo.som, HZ) : bruto;
+    // Entretanto mudou de fala ou de opção: já não interessa.
+    if (bruto !== ensaioBruto || estudio !== $("cab-estudio").checked) return;
+    ensaioWav = aparar(som, estudio);
+    if (!ensaioWav) {
+      ensaioBruto = null;
+      dizer("Não ouvi nada. Aproxima-te do microfone e tenta outra vez.");
+      return;
+    }
+    ensaioUrl = URL.createObjectURL(ensaioWav);
+    dizer(limpo.limpeza < 17
+      ? "Há muito ruído na sala. Ouve bem: se a voz não estiver clara, aproxima-te do microfone e repete."
+      : "Ouve com atenção. Se a dicção estiver clara, aceita.");
+    ouvir(ensaioUrl);
   }
 
   function pararGravacao(cancelar) {
@@ -280,7 +302,7 @@
     if (gravador.mr.state !== "inactive") gravador.mr.stop();
   }
 
-  // Passa a mono a 24 kHz, corta o silêncio das pontas e acerta o volume.
+  // Passa a mono a 24 kHz e tira o ronco grave.
   const HZ = 24000;
   async function tratar(som) {
     const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(som.duration * HZ)), HZ);
@@ -291,11 +313,12 @@
     grave.frequency.value = 70;
     fonte.connect(grave).connect(off.destination);
     fonte.start();
-    const x = (await off.startRendering()).getChannelData(0);
-    return aparar(x);
+    return (await off.startRendering()).getChannelData(0);
   }
 
-  function aparar(x) {
+  // Corta o silêncio e os estalos das pontas e acerta o volume.
+
+  function aparar(x, estudio) {
     const J = Math.round(HZ * 0.02);
     const forca = [];
     for (let i = 0; i + J <= x.length; i += J) {
@@ -308,16 +331,20 @@
     const ordem = forca.slice().sort((a, b) => a - b);
     const ruido = ordem[Math.floor(ordem.length * 0.1)];
     const corte = Math.min(maximo * 0.3, Math.max(maximo * 0.04, ruido * 2.5));
-    const a = forca.findIndex((v) => v > corte);
-    let b = forca.length - 1;
-    while (b > a && forca[b] <= corte) b--;
+    const [a, b] = Limpar.pontas(forca.map((v) => v > corte));
     // Folga maior no fim: as últimas sílabas do português são fracas.
     const de = Math.max(0, a * J - Math.round(HZ * 0.08));
     const ate = Math.min(x.length, (b + 1) * J + Math.round(HZ * 0.2));
     const y = x.slice(de, ate);
     let pico = 0;
     for (const v of y) pico = Math.max(pico, Math.abs(v));
-    const ganho = Math.min(12, 0.89 / pico);
+    let ganho = Math.min(12, 0.89 / pico);
+    if (estudio) {
+      // Todas as falas com a mesma força, medida só onde há voz.
+      const voz = forca.slice(a, b + 1).filter((v) => v > corte);
+      const media = Math.sqrt(voz.reduce((s, v) => s + v * v, 0) / voz.length);
+      ganho = Math.min(ganho, 0.16 / media);
+    }
     const rampa = Math.min(Math.round(HZ * 0.01), y.length >> 1);
     for (let i = 0; i < y.length; i++) {
       const ponta = Math.min(1, i / rampa, (y.length - 1 - i) / rampa);
@@ -347,6 +374,11 @@
 
   $("cab-gravar").addEventListener("click", () => (gravador ? pararGravacao() : comecarGravacao()));
   $("cab-ouvir").addEventListener("click", () => ouvir(ensaioUrl || Voz.endereco(fala())));
+  $("cab-estudio").addEventListener("change", async () => {
+    if (!ensaioBruto || gravador) return;
+    await preparar();
+    botoes();
+  });
   $("cab-aceitar").addEventListener("click", async () => {
     const f = fala();
     try {
@@ -394,7 +426,7 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   });
 
-  window.LetrasAdultos = { aparar, HZ }; // para testes
+  window.LetrasAdultos = { aparar, tratar, HZ }; // para testes
 
   if (Conta.rules().hasPin) {
     $("porta").hidden = false;

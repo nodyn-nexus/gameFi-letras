@@ -17,6 +17,7 @@ Mudar uma forma em `letras/escrita.js` obriga a subir a "versão" dela em `conte
 
 - `letras/conteudo.js`: vogais, ditongos, palavras e frases (tudo o que se ouve). As palavras dos ditongos só usam vogais, p, t e l (exceto "mãe")
 - `letras/voz.js`: gravações, aprovações e reprodução
+- `letras/limpar.js`: som de estúdio (tira o ruído e dá clareza à voz), só ao gravar
 - `letras/escrita.js`: formas manuscritas, folha e correção do traço
 - `letras/game.js`: etapas e perguntas
 

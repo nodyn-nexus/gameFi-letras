@@ -69,6 +69,8 @@ nav span { color: var(--fraca); font-weight: 400; }
 #cab-texto { font-size: clamp(28px, 6vw, 42px); line-height: 1.2; text-wrap: balance; }
 #cab-nasal { background: #e3f0f7; border-radius: 8px; padding: 10px 14px; margin: 0 auto 16px; max-width: 48ch; }
 #cab-dica { color: var(--fraca); margin: 8px auto 16px; max-width: 48ch; }
+#cab-estudio-linha { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; cursor: pointer; }
+#cab-estudio { width: 20px; height: 20px; }
 #cab-estado { min-height: 24px; margin: 10px 0; }
 .medidor { height: 10px; border-radius: 5px; background: #e6ecef; overflow: hidden; }
 .medidor span { display: block; height: 100%; width: 100%; background: var(--verde); transform: scaleX(0); transform-origin: left; }
