@@ -298,8 +298,12 @@
 
   function pararGravacao(cancelar) {
     if (!gravador) return;
-    gravador.cancelada = !!cancelar;
-    if (gravador.mr.state !== "inactive") gravador.mr.stop();
+    const g = gravador;
+    if (cancelar) g.cancelada = true;
+    const parar = () => { if (g.mr.state !== "inactive") g.mr.stop(); };
+    if (cancelar) return parar();
+    // Grava ainda um bocadinho: quem lê carrega em Parar com a última sílaba a acabar.
+    if (!g.aParar) g.aParar = setTimeout(parar, 400);
   }
 
   // Passa a mono a 24 kHz e tira o ronco grave.
@@ -346,8 +350,9 @@
       ganho = Math.min(ganho, 0.16 / media);
     }
     const rampa = Math.min(Math.round(HZ * 0.01), y.length >> 1);
+    const descida = Math.min(Math.round(HZ * 0.09), y.length >> 1); // cabe na folga do fim
     for (let i = 0; i < y.length; i++) {
-      const ponta = Math.min(1, i / rampa, (y.length - 1 - i) / rampa);
+      const ponta = Math.min(1, i / rampa, (y.length - 1 - i) / descida);
       y[i] *= ganho * ponta;
     }
     return fazerWav(y);
