@@ -47,28 +47,30 @@
 
   // Palavras com desenho. ouve: false quando a primeira vogal não se ouve bem ao falar
   // (elefante, estrela…); essas só servem com a palavra escrita à vista.
+  // fora: true = por agora não entra no jogo nem nas listas de validar e gravar.
+  // Para a pôr de volta, basta tirar essa marca.
   const PALAVRAS = [
     { p: "igreja", v: "i", e: "⛪" },
     { p: "ilha", v: "i", e: "🏝️" },
-    { p: "íman", v: "i", e: "🧲" },
-    { p: "uvas", v: "u", e: "🍇" },
+    { p: "íman", v: "i", e: "🧲", fora: true },
+    { p: "uvas", v: "u", e: "🍇", fora: true },
     { p: "urso", v: "u", e: "🐻" },
-    { p: "unicórnio", v: "u", e: "🦄" },
+    { p: "unicórnio", v: "u", e: "🦄", fora: true },
     { p: "ovo", v: "o", e: "🥚" },
-    { p: "olho", v: "o", e: "👁️" },
+    { p: "olho", v: "o", e: "👁️", fora: true },
     { p: "osso", v: "o", e: "🦴" },
-    { p: "óculos", v: "o", e: "👓" },
-    { p: "ovelha", v: "o", e: "🐑" },
-    { p: "abelha", v: "a", e: "🐝" },
+    { p: "óculos", v: "o", e: "👓", fora: true },
+    { p: "ovelha", v: "o", e: "🐑", fora: true },
+    { p: "abelha", v: "a", e: "🐝", fora: true },
     { p: "avião", v: "a", e: "✈️" },
-    { p: "árvore", v: "a", e: "🌳" },
-    { p: "anel", v: "a", e: "💍" },
-    { p: "aranha", v: "a", e: "🕷️" },
-    { p: "elefante", v: "e", e: "🐘", ouve: false },
+    { p: "árvore", v: "a", e: "🌳", fora: true },
+    { p: "anel", v: "a", e: "💍", fora: true },
+    { p: "aranha", v: "a", e: "🕷️", fora: true },
+    { p: "elefante", v: "e", e: "🐘", ouve: false, fora: true },
     { p: "estrela", v: "e", e: "⭐", ouve: false },
-    { p: "escova", v: "e", e: "🪥", ouve: false },
-    { p: "espelho", v: "e", e: "🪞", ouve: false },
-  ];
+    { p: "escova", v: "e", e: "🪥", ouve: false, fora: true },
+    { p: "espelho", v: "e", e: "🪞", ouve: false, fora: true },
+  ].filter((x) => !x.fora);
 
   // Vogais que se confundem de ouvido no início da palavra: não aparecem juntas nas escolhas.
   const EVITA = { i: ["e"], e: ["i"], u: ["o"], o: ["u"], a: [] };

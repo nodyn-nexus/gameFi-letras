@@ -146,9 +146,10 @@
         tarefaPalavra(etapa, usadas),
         { k: "manuscrita", v: etapa, maiuscula: false, opcoes: baralhar([etapa].concat(baralhar(outras(etapa)).slice(0, 2))) },
         { k: "escreve", v: etapa, maiuscula: false },
-        tarefaPalavra(etapa, usadas),
+        // Só com uma palavra, a mesma pergunta não se repete.
+        T.palavras.some((x) => x.v === etapa && !usadas.has(x.p)) && tarefaPalavra(etapa, usadas),
         { k: "escreve", v: etapa, maiuscula: true },
-      ];
+      ].filter(Boolean);
     }
     const lista = [];
     VOGAIS.forEach((v) => {
