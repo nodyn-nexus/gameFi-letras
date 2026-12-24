@@ -17,3 +17,5 @@ for (const page of pages) {
   fs.writeFileSync(file, out, "utf8");
   console.log(page, "->", v);
 }
+// A app compara este número com o seu para saber se há versão nova (shared/atualizar.js).
+fs.writeFileSync(path.join(root, "shared/versao.json"), JSON.stringify({ versao: v }) + "\n", "utf8");

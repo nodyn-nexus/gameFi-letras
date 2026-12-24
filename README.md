@@ -20,6 +20,7 @@ Mudar uma forma em `letras/escrita.js` obriga a subir a "versão" dela em `conte
 - `letras/limpar.js`: som de estúdio (tira o ruído e dá clareza à voz), só ao gravar
 - `letras/escrita.js`: formas manuscritas, folha e correção do traço
 - `letras/game.js`: etapas e perguntas
+- `shared/atualizar.js`: a app instalada vê se há versão nova ao abrir e recarrega-se
 
 ---
 
