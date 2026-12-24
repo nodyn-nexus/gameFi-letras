@@ -1,6 +1,7 @@
 // Escrita manuscrita com caneta ou dedo.
 // Cada letra tem um ou mais traços, na ordem e na direção em que se escrevem.
 // Coordenadas numa folha com 400 de altura; as letras sozinhas têm 400 de largura.
+// As que sobem ou descem mais (p, t, l) têm "caixa": [topo, altura].
 (() => {
   "use strict";
 
@@ -19,9 +20,15 @@
     I: { linhas: LINHAS_MAI, tracos: ["M146 112 C142 66 184 58 204 74 C216 84 232 82 238 70 L238 256 C238 328 196 338 170 326 C138 308 146 262 184 262"] },
     O: { linhas: LINHAS_MAI, tracos: ["M206 62 C140 62 112 134 112 198 C112 276 146 330 200 330 C258 330 288 268 288 196 C288 124 258 62 214 62 C182 62 166 96 174 132"] },
     U: { linhas: LINHAS_MAI, tracos: ["M98 118 C88 62 150 48 154 106 L154 244 C154 356 262 356 268 238 L268 62 L268 268 C268 336 314 342 324 308 C328 288 308 282 302 296"] },
+    p: { linhas: LINHAS_MIN, caixa: [20, 480], tracos: ["M92 300 C136 276 168 180 176 50 L176 470 L176 232 C186 168 214 130 240 130 C276 130 258 200 254 246 C250 308 294 312 328 256"] },
+    t: { linhas: LINHAS_MIN, caixa: [-80, 440], tracos: ["M118 300 C162 270 198 120 206 -40 L206 246 C206 306 252 312 288 252", "M152 56 L264 56"] },
+    l: { linhas: LINHAS_MIN, caixa: [-150, 510], tracos: ["M106 300 C186 250 258 70 256 -46 C254 -124 206 -122 196 -40 C186 50 184 150 184 236 C184 308 236 318 280 252"] },
+    P: { linhas: LINHAS_MAI, tracos: ["M206 91 C210 150 224 210 218 268 C212 330 150 352 139 302", "M158 176 C116 160 118 62 210 60 C310 58 320 190 226 184"] },
+    T: { linhas: LINHAS_MAI, tracos: ["M208 74 C206 130 214 200 206 268 C200 340 140 346 132 296", "M152 168 C104 160 112 70 166 70 C214 70 246 84 296 62"] },
+    L: { linhas: LINHAS_MAI, tracos: ["M124 128 C120 176 262 180 264 100 C266 48 204 48 196 112 C190 170 222 240 190 296 C172 332 124 342 126 314 C130 286 176 310 214 326 C262 344 304 316 298 276 C292 234 236 232 232 264"] },
   };
 
-  // ---------- Ditongos em letra ligada ----------
+  // ---------- Ditongos e sílabas em letra ligada ----------
   // Junta duas minúsculas num só gesto, como no livro: a saída da primeira entra na
   // subida da segunda. O ponto do i e o til fazem-se no fim. Antes do "o" levanta-se a caneta.
   const TIL = [[120, 98], [134, 64, 158, 62, 176, 78], [194, 94, 216, 92, 232, 62]];
@@ -83,6 +90,8 @@
       tracos.push(corpo.concat(desviar(resto, dx).slice(1)));
     }
     if (til) tracos.push(desviar(TIL, a === "o" ? 6 : -2));
+    // O traço do t faz-se depois de escrita a sílaba.
+    FORMAS[a].tracos.slice(1).forEach((t) => { if (!t.ponto) tracos.push(ler(t)); });
     const pontos = [];
     if (a === "i") pontos.push(FORMAS.i.tracos[1].ponto[0]);
     if (b === "i") pontos.push(FORMAS.i.tracos[1].ponto[0] + dx);
@@ -92,6 +101,7 @@
     const puxa = margem - Math.min(...xs);
     return {
       linhas: LINHAS_MIN,
+      caixa: FORMAS[a].caixa,
       largura: Math.round(Math.max(...xs) + puxa + margem),
       tracos: tracos.map((p) => escrever(desviar(p, puxa))).concat(pontos.map((x) => ({ ponto: [x + puxa, 72] }))),
     };
@@ -104,6 +114,8 @@
     return compostas[texto];
   }
   const larguraDe = (forma) => forma.largura || 400;
+  const caixaDe = (forma) => forma.caixa || [0, 400];
+  const vista = (forma) => "0 " + caixaDe(forma)[0] + " " + larguraDe(forma) + " " + caixaDe(forma)[1];
 
   function svg(tag, attrs, pai) {
     const e = document.createElementNS(NS, tag);
@@ -138,7 +150,7 @@
   function mostrar(letra, opcoes) {
     const o = opcoes || {};
     const forma = formaDe(letra);
-    const s = svg("svg", { viewBox: "0 0 " + larguraDe(forma) + " 400", class: "manuscrita", "aria-hidden": "true" });
+    const s = svg("svg", { viewBox: vista(forma), class: "manuscrita", "aria-hidden": "true" });
     if (o.linhas) desenharLinhas(s, forma);
     forma.tracos.forEach((t) => {
       if (t.ponto) svg("circle", { cx: t.ponto[0], cy: t.ponto[1], r: 11, class: "tinta-ponto" }, s);
@@ -242,8 +254,8 @@
       this.id = null;
       this.temCaneta = false;
       caixa.innerHTML = "";
-      caixa.style.setProperty("--razao", larguraDe(this.forma) / 400);
-      this.s = svg("svg", { viewBox: "0 0 " + larguraDe(this.forma) + " 400", class: "folha " + modo, role: "img", "aria-label": "Escreve " + letra }, caixa);
+      caixa.style.setProperty("--razao", larguraDe(this.forma) / caixaDe(this.forma)[1]);
+      this.s = svg("svg", { viewBox: vista(this.forma), class: "folha " + modo, role: "img", "aria-label": "Escreve " + letra }, caixa);
       desenharLinhas(this.s, this.forma);
       this.gGuia = svg("g", { class: "guia" }, this.s);
       this.gTinta = svg("g", {}, this.s);

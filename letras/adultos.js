@@ -135,7 +135,7 @@
   function listarValidar() {
     const caixa = $("lista-validar");
     caixa.innerHTML = "";
-    ["Formas", "Letras", "Ditongos", "Palavras", "Frases"].forEach((tipo) => {
+    ["Formas", "Letras", "Ditongos", "Sílabas", "Palavras", "Frases"].forEach((tipo) => {
       const lista = pecas().filter((x) => x.tipo === tipo);
       if (!lista.length) return;
       const topo = el("div", "grupo");

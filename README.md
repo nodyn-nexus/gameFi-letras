@@ -1,7 +1,7 @@
 # gameFi Letras (fork do gameFi)
 
 Fork local para reformular o jogo à volta da voz gravada, do conteúdo validado e da escrita
-manuscrita com caneta. Tem o **Templo das Vogais** e o **Templo dos Ditongos** (`letras/`). O Viali e o Plus ainda
+manuscrita com caneta. Tem três templos (`letras/`): **Vogais**, **Ditongos** e **Consoantes** (p, t, l e as suas sílabas). O Viali e o Plus ainda
 são os do jogo original. Os jogadores guardam-se com outra chave (`gfl-conta`), por isso os
 dois jogos não se misturam, mesmo no mesmo endereço.
 
@@ -15,7 +15,7 @@ Cada templo só abre às crianças com tudo o que é dele aprovado e gravado. "E
 Mudar um texto em `letras/conteudo.js` anula a aprovação e a gravação dessa peça.
 Mudar uma forma em `letras/escrita.js` obriga a subir a "versão" dela em `conteudo.js`.
 
-- `letras/conteudo.js`: vogais, ditongos, palavras e frases (tudo o que se ouve). As palavras dos ditongos só usam vogais, p, t e l (exceto "mãe")
+- `letras/conteudo.js`: vogais, ditongos, consoantes, sílabas, palavras e frases (tudo o que se ouve). As palavras dos ditongos só usam vogais, p, t e l (exceto "mãe")
 - `letras/voz.js`: gravações, aprovações e reprodução
 - `letras/limpar.js`: som de estúdio (tira o ruído e dá clareza à voz), só ao gravar
 - `letras/escrita.js`: formas manuscritas, folha e correção do traço
