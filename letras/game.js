@@ -217,11 +217,14 @@
 
   // Escreve a pergunta e lê-a. O alvo não aparece escrito (a criança tem de ouvir);
   // só no ensaio é que se mostra, para o adulto poder experimentar sem gravações.
+  // Ao entrar numa etapa, tempo para a criança olhar antes de ouvir.
+  const ENTRADA_MS = 2000;
+
   function perguntar(frase, alvo, pecas, aoDizer) {
     $("pergunta").textContent = FRASES[frase].t + (ENSAIO && alvo ? " " + alvo : "");
     const dizer = () => Voz.diz(pecas, aoDizer);
     jogo.ouvir = dizer;
-    return dizer();
+    return jogo.i === 0 ? Voz.diz([ENTRADA_MS].concat(pecas), aoDizer) : dizer();
   }
 
   // Certo: segue em frente. Primeiro erro: tenta outra vez. Segundo: vê e ouve a certa.
