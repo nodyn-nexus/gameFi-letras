@@ -164,6 +164,7 @@ window.VOZES = {
     "f-manuscrito": "Procura o ditongo manuscrito…",
     "f-ve-ditongo": "Vê como se escreve o ditongo…",
     "f-escreve-ditongo": "Escreve o ditongo…",
-    "f-certa": "A resposta certa é…"
+    "f-certa": "A resposta certa é…",
+    "p-igreja": "igreja"
   }
 };
